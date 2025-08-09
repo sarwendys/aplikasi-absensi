@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+    <hgroup>
+        <h1>Input Nilai untuk Kelas {{ nama_kelas }}</h1>
+        <h2>Masukkan tanggal, deskripsi, pilih guru, lalu isi nilai.</h2>
+    </hgroup>
+
+    <form method="POST">
+        <div class="grid">
+            <label for="tanggal_kegiatan">
+                Tanggal Kegiatan
+                <input type="date" id="tanggal_kegiatan" name="tanggal_kegiatan" value="{{ tanggal_default }}" required>
+            </label>
+            <label for="deskripsi">
+                Deskripsi Penilaian
+                <input type="text" id="deskripsi" name="deskripsi" placeholder="Contoh: Ulangan Harian 1 - Aljabar" required>
+            </label>
+        </div>
+
+        <label for="guru_id">Diinput oleh Guru</label>
+        <select id="guru_id" name="guru_id" required>
+            <option value="">-- Pilih Guru --</option>
+            {% for guru in daftar_guru %}
+            <option value="{{ guru[0] }}">{{ guru[1] }}</option>
+            {% endfor %}
+        </select>
+        <hr>
+
+        <article>
+            <h3>Daftar Siswa</h3>
+            <table>
+                <thead>
+                    <tr><th>Nama Siswa</th><th style="width: 20%;">Nilai</th></tr>
+                </thead>
+                <tbody>
+                    {% for siswa in daftar_siswa %}
+                    <tr>
+                        <td>{{ siswa[1] }}</td>
+                        <td><input type="text" name="nilai_{{ siswa[0] }}" placeholder="Contoh: 85"></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </article>
+        
+        <button type="submit">Simpan Semua Nilai</button>
+    </form>
+{% endblock %}

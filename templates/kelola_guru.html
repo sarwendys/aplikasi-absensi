@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+    <hgroup>
+        <h1>Kelola Guru</h1>
+        <h2>Nama guru di sini akan muncul di pilihan tanda tangan pada laporan PDF.</h2>
+    </hgroup>
+    <div class="grid">
+        <article>
+            <h3>Daftar Guru</h3>
+            <table>
+                <tbody>
+                    {% for guru in daftar_guru %}
+                    <tr>
+                        <td>{{ guru[1] }}</td>
+                        <td>
+                            <form method="POST">
+                                <input type="hidden" name="delete_id" value="{{ guru[0] }}">
+                                <button type="submit" class="secondary outline">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td>Belum ada guru.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </article>
+        <article>
+            <h3>Tambah Guru Baru</h3>
+            <form method="POST">
+                <label for="nama_guru">Nama Lengkap Guru (beserta gelar jika ada)</label>
+                <input type="text" id="nama_guru" name="nama_guru" required>
+                <button type="submit">Tambah Guru</button>
+            </form>
+        </article>
+    </div>
+{% endblock %}

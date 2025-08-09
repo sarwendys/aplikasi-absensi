@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+    <hgroup>
+        <h1>Rekapitulasi Nilai Siswa</h1>
+        <p>Menampilkan rekap nilai sederhana beserta rata-ratanya.</p>
+    </hgroup>
+    <article>
+        <form method="POST">
+            <input type="hidden" name="filter_data" value="1">
+            <p>Pilih filter untuk menampilkan data:</p>
+            <div class="grid">
+                <label>Semester:
+                    <select name="semester" required>
+                        <option value="ganjil" {% if semester_terpilih == 'ganjil' %}selected{% endif %}>Ganjil</option>
+                        <option value="genap" {% if semester_terpilih == 'genap' %}selected{% endif %}>Genap</option>
+                    </select>
+                </label>
+                <label>Tahun Ajaran (Awal):
+                    <input type="number" name="tahun_ajaran" min="2020" max="2099" value="{{ tahun_ajaran or tahun_sekarang }}" required>
+                </label>
+                <label>Guru:
+                    <select name="guru_id" required>
+                        <option value="">-- Pilih Guru --</option>
+                        {% for guru in daftar_guru %}<option value="{{ guru[0] }}" {% if guru[0]|string == guru_terpilih %}selected{% endif %}>{{ guru[1] }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Kelas:
+                    <select name="kelas_id" required>
+                        <option value="">-- Pilih Kelas --</option>
+                        {% for kelas in daftar_kelas %}<option value="{{ kelas[0] }}" {% if kelas[0]|string == kelas_terpilih %}selected{% endif %}>{{ kelas[1] }}</option>{% endfor %}
+                    </select>
+                </label>
+            </div>
+            <button type="submit">Tampilkan Rekap</button>
+        </form>
+    </article>
+    
+    {% if rekap_nilai %}
+    <article>
+        <h4>Menampilkan Nilai untuk Kelas: {{ nama_kelas }}</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 5%;">No.</th>
+                    <th style="width: 40%;">Nama Siswa</th>
+                    <th>Daftar Nilai (Diurutkan)</th>
+                    <th style="width: 15%;">Rata-rata</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in rekap_nilai %}
+                <tr>
+                    <td style="text-align: center;">{{ loop.index }}</td>
+                    <td style="text-align: left;">{{ student.name }}</td>
+                    <td>
+                        <ol style="margin: 0; padding-left: 20px;">
+                            {% for grade in student.grades %}
+                                <li>{{ grade }}</li>
+                            {% endfor %}
+                        </ol>
+                    </td>
+                    <td style="text-align: center;"><b>{{ "%.2f"|format(student.average) }}</b></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">Tidak ada data nilai untuk filter yang dipilih.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <hr>
+        <h4>Unduh Laporan Nilai (PDF)</h4>
+        <div class="grid">
+            <form action="{{ url_for('unduh_nilai_bulanan_pdf') }}" method="POST">
+                <input type="hidden" name="kelas_id" value="{{ kelas_terpilih }}">
+                <input type="hidden" name="guru_id" value="{{ guru_terpilih }}">
+                <input type="hidden" name="semester" value="{{ semester_terpilih }}">
+                <input type="hidden" name="tahun_ajaran" value="{{ tahun_ajaran }}">
+                <button type="submit">Unduh Daftar Nilai (Bulanan)</button>
+            </form>
+            <form action="{{ url_for('unduh_nilai_semester_pdf') }}" method="POST">
+                <input type="hidden" name="kelas_id" value="{{ kelas_terpilih }}">
+                <input type="hidden" name="guru_id" value="{{ guru_terpilih }}">
+                <input type="hidden" name="semester" value="{{ semester_terpilih }}">
+                <input type="hidden" name="tahun_ajaran" value="{{ tahun_ajaran }}">
+                <button type="submit" class="contrast">Unduh Rekap Semester (Ttd)</button>
+            </form>
+        </div>
+    </article>
+    {% endif %}
+{% endblock %}

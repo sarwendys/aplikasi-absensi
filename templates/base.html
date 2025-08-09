@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Aplikasi Guru Pro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --font-family: 'Poppins', sans-serif; }
+        body { padding-top: 5rem; }
+        nav#main-nav {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 1000; backdrop-filter: blur(10px);
+            background-color: var(--card-background-color-translucent, rgba(248, 249, 250, 0.8));
+            padding: 0.75rem 1rem;
+        }
+        main.container { padding-top: 1rem; }
+        [data-theme="dark"] nav#main-nav {
+            background-color: var(--card-background-color-translucent, rgba(30, 34, 39, 0.8));
+        }
+        /* Style untuk tombol aksi yang lebih kecil */
+        .btn-sm {
+            --font-size: 0.875rem;
+            --padding-y: 0.4rem;
+            --padding-x: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <nav id="main-nav">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+            <ul style="margin-bottom: 0;">
+                <li><a href="{{ url_for('index') }}"><strong>Absensi</strong></a></li>
+                <li><a href="{{ url_for('kelola_semua_kelas') }}">Kelola Kelas</a></li>
+                <li><a href="{{ url_for('riwayat_absensi') }}">Riwayat Absensi</a></li>
+                <li><a href="{{ url_for('rekap_nilai') }}">Rekap Nilai</a></li>
+                <li><a href="{{ url_for('kelola_guru') }}">Kelola Guru</a></li>
+            </ul>
+            <button id="theme-switcher" class="secondary outline" style="width: auto;">🌙</button>
+        </div>
+    </nav>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        // Script untuk Dark Mode
+        const themeSwitcher = document.getElementById('theme-switcher');
+        const html = document.documentElement;
+
+        // Fungsi untuk mengganti tema
+        function setTheme(theme) {
+            html.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            themeSwitcher.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        // Event listener untuk tombol
+        themeSwitcher.addEventListener('click', () => {
+            const currentTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            setTheme(currentTheme);
+        });
+
+        // Memuat tema saat halaman dibuka
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+        });
+    </script>
+</body>
+</html>

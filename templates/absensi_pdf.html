@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>{{ judul_laporan }}</title>
+    <style>
+        @page { 
+            size: A4 landscape; /* Menggunakan orientasi landscape agar muat */
+            margin: 0.75in; 
+        }
+        body { font-family: 'Helvetica', 'Arial', sans-serif; font-size: 9pt; }
+        .header { text-align: center; }
+        .header h1 { font-size: 14pt; font-weight: bold; margin: 0; }
+        .header h2 { font-size: 11pt; font-weight: normal; margin: 0; padding-top: 2px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid black; padding: 4px; text-align: center; }
+        th { font-weight: bold; background-color: #f2f2f2; }
+        th.date-header {
+            font-size: 8pt; /* Ukuran font diperkecil agar muat */
+            padding: 4px 2px;
+        }
+        td.nama-siswa { text-align: left; white-space: nowrap; }
+        .summary-header { background-color: #e0e0e0; }
+        .summary-data { font-size: 8pt; background-color: #f8f8f8; }
+        .signature-section { margin-top: 30px; page-break-inside: avoid; }
+        .signature-table { width: 100%; border: none; margin-top: 20px; font-size: 10pt; }
+        .signature-table td { border: none; text-align: center; width: 50%; padding: 0; }
+        .signature-placeholder { margin-top: 50px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ judul_laporan }}</h1>
+        <h2>{{ judul_periode }}</h2>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th rowspan="2" style="width: 3%;">No.</th>
+                <th rowspan="2" style="width: 25%;">Nama Siswa</th>
+                <th colspan="{{ dates|length }}">Tanggal Pertemuan</th>
+                <th colspan="4" class="summary-header">Jumlah</th>
+            </tr>
+            <tr>
+                {% for date in dates %}
+                <th class="date-header">{{ date }}</th>
+                {% endfor %}
+                <th class="summary-header">H</th>
+                <th class="summary-header">S</th>
+                <th class="summary-header">I</th>
+                <th class="summary-header">A</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students_data %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td class="nama-siswa">{{ student.name }}</td>
+                {% for date in dates %}
+                <td>{{ student.attendance.get(date, '-') }}</td>
+                {% endfor %}
+                <td class="summary-data">{{ student.summary.H }}</td>
+                <td class="summary-data">{{ student.summary.S }}</td>
+                <td class="summary-data">{{ student.summary.I }}</td>
+                <td class="summary-data">{{ student.summary.A }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="{{ 2 + dates|length + 4 }}">Tidak ada data absensi pada periode yang dipilih.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="signature-section">
+        <table class="signature-table">
+            <tr>
+                <td></td>
+                <td>
+                    Tebing Tinggi, {{ tanggal_cetak }}<br>
+                    Guru Mata Pelajaran<br>
+                    <div class="signature-placeholder">{{ nama_guru }}</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

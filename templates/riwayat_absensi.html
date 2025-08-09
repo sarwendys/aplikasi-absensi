@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+    <hgroup>
+        <h1>Rekapitulasi Absensi</h1>
+        <p>Pilih semester, tahun ajaran, guru, dan kelas untuk melihat rekapitulasi total kehadiran.</p>
+    </hgroup>
+    <article>
+        <form method="POST">
+            <input type="hidden" name="filter_data" value="1">
+            <div class="grid">
+                <label>Semester:
+                    <select name="semester" required>
+                        <option value="ganjil" {% if semester_terpilih == 'ganjil' %}selected{% endif %}>Ganjil</option>
+                        <option value="genap" {% if semester_terpilih == 'genap' %}selected{% endif %}>Genap</option>
+                    </select>
+                </label>
+                <label>Tahun Ajaran (Awal):
+                    <input type="number" name="tahun_ajaran" min="2020" max="2099" value="{{ tahun_ajaran or tahun_sekarang }}" required>
+                </label>
+            </div>
+            <div class="grid">
+                <label>Guru:
+                    <select name="guru_id" required>
+                        <option value="">-- Pilih Guru --</option>
+                        {% for guru in daftar_guru %}<option value="{{ guru[0] }}" {% if guru[0]|string == guru_terpilih %}selected{% endif %}>{{ guru[1] }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Kelas:
+                    <select name="kelas_id" required>
+                        <option value="">-- Pilih Kelas --</option>
+                        {% for kelas in daftar_kelas %}<option value="{{ kelas[0] }}" {% if kelas[0]|string == kelas_terpilih %}selected{% endif %}>{{ kelas[1] }}</option>{% endfor %}
+                    </select>
+                </label>
+            </div>
+            <button type="submit">Tampilkan Rekap</button>
+        </form>
+    </article>
+
+    {% if kelas_terpilih and guru_terpilih %}
+    <article>
+        <h4>Menampilkan Rekap Absensi</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Nama Siswa</th>
+                    <th>Hadir</th>
+                    <th>Sakit</th>
+                    <th>Izin</th>
+                    <th>Alfa</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rekap in rekap_absensi %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td style="text-align: left;">{{ rekap[0] }}</td>
+                    <td>{{ rekap[1] }}</td>
+                    <td>{{ rekap[2] }}</td>
+                    <td>{{ rekap[3] }}</td>
+                    <td>{{ rekap[4] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">Belum ada riwayat absensi untuk filter yang dipilih.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% if rekap_absensi %}
+        <hr>
+        <h4>Unduh Laporan Matriks Harian (PDF)</h4>
+        <p>Laporan PDF akan tetap menampilkan detail harian dalam format matriks sesuai permintaan sebelumnya.</p>
+        <form action="{{ url_for('unduh_absensi_pdf') }}" method="POST">
+            <input type="hidden" name="kelas_id" value="{{ kelas_terpilih }}">
+            <input type="hidden" name="guru_id" value="{{ guru_terpilih }}">
+            <div class="grid">
+                <label>Periode Laporan:
+                    <select name="periode" required>
+                        <option value="mingguan">Laporan Mingguan</option>
+                        <option value="bulanan">Laporan Bulanan</option>
+                        <option value="semester">Laporan Semester</option>
+                    </select>
+                </label>
+                <label>Tanggal Acuan:
+                    <input type="date" name="tanggal_ref" value="{{ tanggal_hari_ini }}" required>
+                </label>
+            </div>
+            <button type="submit">Unduh PDF Matriks</button>
+        </form>
+        {% endif %}
+    </article>
+    {% endif %}
+{% endblock %}

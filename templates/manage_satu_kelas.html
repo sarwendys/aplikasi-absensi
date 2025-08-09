@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+    <hgroup>
+        <h1>Manajemen Kelas: {{ nama_kelas }}</h1>
+        <h2>Tambah, hapus siswa, atau input nilai untuk kelas ini.</h2>
+    </hgroup>
+
+    <div class="grid">
+        <a href="{{ url_for('input_nilai', kelas_id=kelas_id) }}" role="button">Input Nilai</a>
+        <a href="{{ url_for('rekap_nilai') }}" role="button" class="secondary">Lihat Rekap Nilai</a>
+    </div>
+
+    <article>
+        <h3>Tambah Siswa Baru</h3>
+        <p>Anda bisa menempelkan daftar nama dari spreadsheet (satu nama per baris).</p>
+        <form method="POST">
+            <textarea name="daftar_nama_siswa" rows="8" placeholder="Budi Santoso&#10;Citra Lestari"></textarea>
+            <button type="submit">Tambah Siswa</button>
+        </form>
+    </article>
+
+    <article>
+        <h3>Daftar Siswa di Kelas {{ nama_kelas }}</h3>
+        <table>
+            <tbody>
+                {% for siswa in daftar_siswa %}
+                <tr>
+                    <td>{{ siswa[1] }}</td>
+                    <td style="text-align: right;">
+                        <form action="{{ url_for('delete_siswa', siswa_id=siswa[0]) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus siswa ini?');">
+                            <button type="submit" class="outline secondary">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td>Belum ada siswa di kelas ini.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </article>
+{% endblock %}

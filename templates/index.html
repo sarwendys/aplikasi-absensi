@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+    <hgroup>
+        <h1>Ambil Absensi</h1>
+        <p>Pilih tanggal, guru, dan kelas, lalu tandai status siswa yang tidak hadir.</p>
+    </hgroup>
+    <form method="POST">
+        <div class="grid">
+            <label for="tanggal_absen">
+                Tanggal Absensi:
+                <input type="date" id="tanggal_absen" name="tanggal_absen" value="{{ tanggal_default }}" required>
+            </label>
+            <label for="guru_id">
+                Absen sebagai Guru:
+                <select id="guru_id" name="guru_id" required>
+                    <option value="">-- Pilih Guru --</option>
+                    {% for guru in daftar_guru %}<option value="{{ guru[0] }}">{{ guru[1] }}</option>{% endfor %}
+                </select>
+            </label>
+            <label for="kelas_select">
+                Pilih Kelas:
+                <select id="kelas_select" name="kelas_id" required>
+                    <option value="">-- Pilih Kelas --</option>
+                    {% for kelas in daftar_kelas %}<option value="{{ kelas[0] }}">{{ kelas[1] }}</option>{% endfor %}
+                </select>
+            </label>
+        </div>
+        
+        <div id="daftar-siswa" style="margin-top: 20px;"></div>
+        <button type="submit" id="submit-btn" style="display:none; margin-top: 20px;">Simpan Absensi</button>
+    </form>
+    <script>
+        document.getElementById('kelas_select').addEventListener('change', function() {
+            const kelasId = this.value;
+            const daftarSiswaDiv = document.getElementById('daftar-siswa');
+            const submitBtn = document.getElementById('submit-btn');
+            
+            daftarSiswaDiv.innerHTML = '';
+            submitBtn.style.display = 'none';
+
+            if (kelasId) {
+                fetch(`/get_siswa/${kelasId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.length > 0) {
+                            let html = '<h3>Daftar Siswa</h3>';
+                            data.forEach(siswa => {
+                                html += `
+                                <div class="siswa-list" style="border-bottom: 1px solid var(--muted-border-color); padding-bottom: 10px; margin-bottom: 10px;">
+                                    <strong>${siswa.nama}</strong><br>
+                                    <input type="radio" id="hadir_${siswa.id}" name="status_${siswa.id}" value="Hadir" required checked> <label for="hadir_${siswa.id}">Hadir</label>
+                                    <input type="radio" id="izin_${siswa.id}" name="status_${siswa.id}" value="Izin"> <label for="izin_${siswa.id}">Izin</label>
+                                    <input type="radio" id="sakit_${siswa.id}" name="status_${siswa.id}" value="Sakit"> <label for="sakit_${siswa.id}">Sakit</label>
+                                    <input type="radio" id="alpa_${siswa.id}" name="status_${siswa.id}" value="Alpa"> <label for="alpa_${siswa.id}">Alpa</label>
+                                </div>`;
+                            });
+                            daftarSiswaDiv.innerHTML = html;
+                            submitBtn.style.display = 'block';
+                        } else {
+                            daftarSiswaDiv.innerHTML = '<p>Belum ada siswa di kelas ini.</p>';
+                        }
+                    });
+            }
+        });
+    </script>
+{% endblock %}

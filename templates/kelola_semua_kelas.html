@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+    <hgroup>
+        <h1>Kelola Kelas</h1>
+        <h2>Tambah kelas baru atau kelola siswa di kelas yang sudah ada.</h2>
+    </hgroup>
+    <article>
+        <h3>Daftar Kelas</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nama Kelas</th>
+                    <th style="text-align: right;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for kelas in daftar_kelas %}
+                <tr>
+                    <td><strong>{{ kelas[1] }}</strong></td>
+                    <td style="text-align: right;">
+                        <div class="grid" style="grid-template-columns: auto auto;">
+                            <a href="{{ url_for('manage_satu_kelas', kelas_id=kelas[0]) }}" role="button" class="secondary outline btn-sm">Kelola Siswa</a>
+                            <form action="{{ url_for('delete_kelas', kelas_id=kelas[0]) }}" method="POST" onsubmit="return confirm('PERINGATAN: Menghapus kelas akan menghapus SEMUA data siswa, absensi, dan nilai di dalamnya. Lanjutkan?');">
+                                <button type="submit" class="secondary outline">Hapus Kelas</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </article>
+    <article>
+        <h3>Tambah Kelas Baru</h3>
+        <form method="POST">
+            <input type="text" name="nama_kelas" placeholder="Contoh: 11 IPS 2" required>
+            <button type="submit">Tambah Kelas</button>
+        </form>
+    </article>
+{% endblock %}

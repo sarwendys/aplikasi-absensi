@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Rekap Nilai Semester - {{ nama_kelas }}</title>
+    <style>
+        @page { size: A4; margin: 1in; }
+        body { font-family: 'Times New Roman', Times, serif; font-size: 12pt; }
+        .header h1, .header h2 { text-align: center; margin: 0; }
+        .header h1 { font-size: 14pt; } .header h2 { font-size: 12pt; font-weight: normal; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid black; padding: 6px; text-align: left; }
+        th { font-weight: bold; text-align: center; }
+        .signature-section { margin-top: 40px; page-break-inside: avoid; }
+        .signature-table { width: 100%; border: none; margin-top: 20px; }
+        .signature-table td { border: none; text-align: center; width: 50%; }
+        .signature-placeholder { margin-top: 70px; font-weight: bold; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ judul_laporan }}</h1>
+        <h2>{{ judul_periode }}</h2>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 5%;">No.</th>
+                <th style="width: 45%;">Nama Siswa</th>
+                <th>Daftar Nilai</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students_grades %}
+            <tr>
+                <td style="text-align: center;">{{ loop.index }}</td>
+                <td>{{ student.name }}</td>
+                <td>{{ student.grades | join(', ') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" style="text-align: center;">Tidak ada data.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="signature-section">
+        <table class="signature-table">
+            <tr>
+                <td></td>
+                <td>
+                    Tebing Tinggi, {{ tanggal_cetak }}<br>
+                    Guru Mata Pelajaran
+                    <div class="signature-placeholder">{{ nama_guru }}</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

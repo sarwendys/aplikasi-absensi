@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Daftar Nilai Bulanan - {{ nama_kelas }}</title>
+    <style>
+        @page { size: A4; margin: 1in; }
+        body { font-family: 'Helvetica', 'Arial', sans-serif; font-size: 11pt; }
+        .header h1, .header h2 { text-align: center; margin: 0; }
+        .header h1 { font-size: 14pt; } .header h2 { font-size: 12pt; font-weight: normal; }
+        .month-section { margin-top: 25px; page-break-inside: avoid; }
+        .month-header { font-size: 12pt; font-weight: bold; background-color: #f2f2f2; padding: 8px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid black; padding: 5px; text-align: left; }
+        th { font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>DAFTAR NILAI SISWA</h1>
+        <h2>KELAS: {{ nama_kelas }}</h2>
+    </div>
+
+    {% for month_year, records in monthly_grades.items() %}
+    <div class="month-section">
+        <div class="month-header">Bulan: {{ month_year }}</div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 35%;">Nama Siswa</th>
+                    <th>Deskripsi Penilaian</th>
+                    <th style="width: 15%; text-align: center;">Nilai</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.nama_siswa }}</td>
+                    <td>{{ record.deskripsi }}</td>
+                    <td style="text-align: center;">{{ record.nilai }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="text-align: center; margin-top: 30px;">Tidak ada data nilai pada periode yang dipilih.</p>
+    {% endfor %}
+</body>
+</html>
